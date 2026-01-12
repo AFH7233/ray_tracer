@@ -30,6 +30,7 @@ int main(int argc, char *argv[]) {
   }
 
   srand(time(0));
+  seed_fast_rand(time(0));
   object_array garbage = new_array();
   scene escena = read_scene(argv[1], &garbage);
 
