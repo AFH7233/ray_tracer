@@ -11,3 +11,5 @@
 !bunny.obj
 !example.json
 !bunny.json
+/.idea/*
+/build/cmake-build-*
