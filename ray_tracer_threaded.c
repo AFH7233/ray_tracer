@@ -1,10 +1,11 @@
-#include <stdlib.h>
-#include <stdbool.h>
-#include <time.h>
-#include <pthread.h>
-#include "utilities/scene.h"
 #include "utilities/definitions.h"
 #include "utilities/logging.h"
+#include "utilities/random_generator.h"
+#include "utilities/scene.h"
+#include <pthread.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <time.h>
 
 #ifndef REGION_SIZE
 #define REGION_SIZE 10
@@ -17,7 +18,8 @@ struct medium_stack {
   double *elements;
 };
 
-color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces, color_RGB ambient_color, medium_stack stack);
+color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces,
+                       color_RGB ambient_color, medium_stack stack);
 void *render_thread_pixel(void *thread_data);
 
 int main(int argc, char *argv[]) {
@@ -40,9 +42,10 @@ int main(int argc, char *argv[]) {
   vector to = escena.focus;
   matrix look_at = get_look_at(camara, to);
 
-  //Setup distance
-  double aspect = width / (double) height;
-  double d = sqrt(aspect * aspect + 1.0) / (2.0 * tan(M_PI * camara.fov / 360.0));
+  // Setup distance
+  double aspect = width / (double)height;
+  double d =
+      sqrt(aspect * aspect + 1.0) / (2.0 * tan(M_PI * camara.fov / 360.0));
 
   // Setup objects
   bvh_tree *tree = new_bvh_tree();
@@ -61,13 +64,15 @@ int main(int argc, char *argv[]) {
   printf("Preparing bvh tree\n");
   distribute_bvh(tree);
 
-  /// I'll divide the image in squares of REGION_SIZE and the threads will work on them once one is freed
+  /// I'll divide the image in squares of REGION_SIZE and the threads will work
+  /// on them once one is freed
   printf("Creating tasks\n");
   size_t squares_width = (width / REGION_SIZE);
   squares_width = (width % REGION_SIZE) > 0 ? squares_width + 1 : squares_width;
 
   size_t squares_height = (height / REGION_SIZE);
-  squares_height = (height % REGION_SIZE) > 0 ? squares_height + 1 : squares_height;
+  squares_height =
+      (height % REGION_SIZE) > 0 ? squares_height + 1 : squares_height;
 
   size_t squares_total = squares_width * squares_height;
 
@@ -142,9 +147,11 @@ int main(int argc, char *argv[]) {
       available = available >= escena.threads ? escena.threads : available + 1;
       finished_tasks++;
 #ifdef _WIN32
-      printf("Finished rendering\t%I64d regions of\t%I64d\t", finished_tasks, squares_total);
+      printf("Finished rendering\t%I64d regions of\t%I64d\t", finished_tasks,
+             squares_total);
 #else
-      printf("\rFinished rendering\t%ld regions of\t%ld\t", finished_tasks, squares_total);
+      printf("\rFinished rendering\t%ld regions of\t%ld\t", finished_tasks,
+             squares_total);
 #endif
       fflush(stdout);
 
@@ -163,19 +170,25 @@ int main(int argc, char *argv[]) {
   free(strips);
   free_image(screen);
   free_bvh_tree(tree);
-  //free_obj(container);
+  // free_obj(container);
   free_array(&garbage);
   return EXIT_SUCCESS;
 }
 
 void *render_thread_pixel(void *thread_data) {
-  ray_thread *data = (ray_thread *) thread_data;
+  ray_thread *data = (ray_thread *)thread_data;
+  // Seed the thread-local random generator
+  // Use a combination of time and the address of the data pointer to ensure
+  // uniqueness
+  seed_fast_rand((uint64_t)time(NULL) ^ (uint64_t)data);
   data->status = IN_PROGRESS;
   size_t m = 0;
   medium_stack stack = {
       .length = 0,
-      .elements = calloc(data->bounces + 2, sizeof(double)), // +2 to be sure it should be +1
-      .ids = calloc(data->bounces + 2, sizeof(size_t)) // +2 to be sure it should be +1
+      .elements = calloc(data->bounces + 2,
+                         sizeof(double)), // +2 to be sure it should be +1
+      .ids = calloc(data->bounces + 2,
+                    sizeof(size_t)) // +2 to be sure it should be +1
   };
   stack.elements[0] = 1.0;
   stack.ids[0] = 0;
@@ -192,15 +205,14 @@ void *render_thread_pixel(void *thread_data) {
         factor_y = factor_y < ERROR ? 0.0 : factor_y;
         double rand_x = 1.0 - sqrt(factor_x);
         double rand_y = 1.0 - sqrt(factor_y);
-        double x = 2.0 * ((i + rand_x) / (double) data->height) - data->aspect;
-        double y = -2.0 * ((j + rand_y) / (double) data->height) + 1.0;
-        ray pixel_ray = new_ray(
-            origin_vector,
-            new_normal(x, y, data->distance)
-        );
+        double x = 2.0 * ((i + rand_x) / (double)data->height) - data->aspect;
+        double y = -2.0 * ((j + rand_y) / (double)data->height) + 1.0;
+        ray pixel_ray =
+            new_ray(origin_vector, new_normal(x, y, data->distance));
 
-        ray_color =
-            add_color(ray_color, render_pixel(pixel_ray, data->tree, data->bounces, data->ambient_color, stack));
+        ray_color = add_color(ray_color,
+                              render_pixel(pixel_ray, data->tree, data->bounces,
+                                           data->ambient_color, stack));
       }
 
       ray_color = divide_color(ray_color, data->rays_per_pixel);
@@ -218,7 +230,8 @@ void *render_thread_pixel(void *thread_data) {
   return data;
 }
 
-color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces, color_RGB ambient_color, medium_stack stack) {
+color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces,
+                       color_RGB ambient_color, medium_stack stack) {
 
   if (bounces > 0) {
     collition hitted_object = get_bvh_collition(root, pixel_ray);
@@ -226,8 +239,9 @@ color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces, color_RGB 
     if (hitted_object.is_hit && !hitted_object.material.is_absorbing) {
       normal surface_normal = hitted_object.surface_normal;
       vector surface_point = hitted_object.point;
-      normal corrected_normal =
-          dot(surface_normal, pixel_ray.direction) < 0.0 ? surface_normal : multiply(surface_normal, -1.0);
+      normal corrected_normal = dot(surface_normal, pixel_ray.direction) < 0.0
+                                    ? surface_normal
+                                    : multiply(surface_normal, -1.0);
       ray generated_pixel_ray;
       if (hitted_object.material.is_dielectric) {
         double n1 = stack.elements[stack.length - 1];
@@ -240,51 +254,56 @@ color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces, color_RGB 
         double cosT2 = 1.0 - (n * n * (1.0 - cosI * cosI));
         if (cosT2 < 0.0) {
           generated_pixel_ray =
-              specular_ray(corrected_normal, surface_point, pixel_ray, hitted_object.material.angle_spread_reflect);
+              specular_ray(corrected_normal, surface_point, pixel_ray,
+                           hitted_object.material.angle_spread_reflect);
         } else {
           if (stack.ids[stack.length - 1] == hitted_object.id) {
             stack.length--;
           } else {
-            stack.elements[stack.length] = hitted_object.material.refractive_index;
+            stack.elements[stack.length] =
+                hitted_object.material.refractive_index;
             stack.ids[stack.length] = hitted_object.id;
             stack.length++;
           }
           double cosT = n * cosI + sqrt(cosT2);
-          generated_pixel_ray = refract_ray(corrected_normal,
-                                            surface_point,
-                                            pixel_ray,
-                                            hitted_object.material.angle_spread_reflect,
-                                            cosT,
-                                            n);
+          generated_pixel_ray =
+              refract_ray(corrected_normal, surface_point, pixel_ray,
+                          hitted_object.material.angle_spread_reflect, cosT, n);
         }
       } else {
         if (hitted_object.material.p_diffract < RAND(0.0, 1.0)) {
           generated_pixel_ray =
-              specular_ray(corrected_normal, surface_point, pixel_ray, hitted_object.material.angle_spread_reflect);
+              specular_ray(corrected_normal, surface_point, pixel_ray,
+                           hitted_object.material.angle_spread_reflect);
         } else {
           generated_pixel_ray = diffuse_ray(corrected_normal, surface_point);
         }
       }
 
-      //This was from wikipedia and worked better than my weird formula
+      // This was from wikipedia and worked better than my weird formula
       double p = 1.0 / (2.0 * M_PI);
       double cos_theta = dot(generated_pixel_ray.direction, corrected_normal);
       color_RGB BRDF = divide_color(hitted_object.material.color, M_PI);
 
-      color_RGB incoming_color = render_pixel(generated_pixel_ray, root, (bounces - 1), ambient_color, stack);
-      color_RGB emmitance = scale_color(hitted_object.material.color, hitted_object.material.emmitance);
-      color_RGB result = add_color(emmitance, scale_color(mix_color(incoming_color, BRDF), cos_theta / p));
+      color_RGB incoming_color = render_pixel(
+          generated_pixel_ray, root, (bounces - 1), ambient_color, stack);
+      color_RGB emmitance = scale_color(hitted_object.material.color,
+                                        hitted_object.material.emmitance);
+      color_RGB result =
+          add_color(emmitance, scale_color(mix_color(incoming_color, BRDF),
+                                           cos_theta / p));
 
       return result;
     } else if (hitted_object.is_hit) {
-      color_RGB emmitance = scale_color(hitted_object.material.color, hitted_object.material.emmitance);
+      color_RGB emmitance = scale_color(hitted_object.material.color,
+                                        hitted_object.material.emmitance);
       return emmitance;
     } else {
-      //return new_color_RGB( 0.5, 0.7, 1.0);
+      // return new_color_RGB( 0.5, 0.7, 1.0);
       return ambient_color;
     }
   } else {
-    //return new_color_RGB( 0.5, 0.7, 1.0);
+    // return new_color_RGB( 0.5, 0.7, 1.0);
     return ambient_color;
   }
 }
