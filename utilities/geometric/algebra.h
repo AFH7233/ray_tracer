@@ -47,14 +47,65 @@ struct matrix {
   double elements[4][4];
 };
 
-double dot(vector a, vector b);
-vector cross(vector a, vector b);
-vector normalize(vector a);
-vector scale_vector(vector a, double k);
-vector add_vector(vector a, vector b);
-vector sub_vector(vector a, vector b);
-vector to_normal(vector a);
-double norma(vector a);
+static inline double dot(vector a, vector b) {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static inline vector cross(vector a, vector b) {
+  vector c = {.x = 0, .y = 0, .z = 0};
+  c.x = (a.y * b.z) - (a.z * b.y);
+  c.y = (a.z * b.x) - (a.x * b.z);
+  c.z = (a.x * b.y) - (a.y * b.x);
+  c.w = a.w * b.w;
+  return c;
+}
+
+static inline double norma(vector a) {
+  return sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+}
+
+static inline vector normalize(vector a) {
+  double norm = norma(a);
+  vector c = {.x = 0, .y = 0, .z = 0};
+  c.x = a.x / norm;
+  c.y = a.y / norm;
+  c.z = a.z / norm;
+  c.w = a.w;
+  return c;
+}
+
+static inline vector scale_vector(vector a, double k) {
+  vector c = {.x = 0, .y = 0, .z = 0};
+  c.x = a.x * k;
+  c.y = a.y * k;
+  c.z = a.z * k;
+  c.w = a.w;
+  return c;
+}
+
+static inline vector add_vector(vector a, vector b) {
+  vector c = {.x = 0, .y = 0, .z = 0};
+  c.x = a.x + b.x;
+  c.y = a.y + b.y;
+  c.z = a.z + b.z;
+  c.w = a.w * b.w;
+  return c;
+}
+
+static inline vector sub_vector(vector a, vector b) {
+  vector c = {.x = 0, .y = 0, .z = 0};
+  c.x = a.x - b.x;
+  c.y = a.y - b.y;
+  c.z = a.z - b.z;
+  c.w = a.w * b.w;
+  return c;
+}
+
+static inline vector to_normal(vector a) {
+  vector c = normalize(a);
+  c.w = 0.0;
+  return c;
+}
 
 vector transform(matrix matriz, vector a);
 matrix mul_matrix(matrix a, matrix b);
