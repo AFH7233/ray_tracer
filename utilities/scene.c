@@ -86,13 +86,14 @@ static scene to_scene(json_object *json, object_array *garbage) {
 
   empty.focus = get_vector_or_hemisphere(get_json_object(json, FOCUS), false);
   empty.camara = get_camera(get_json_object(json, CAMERA));
-  empty.objects = get_objects(get_json_object(json, RAYTRACEABLE_OBJECTS), garbage);
+  empty.objects =
+      get_objects(get_json_object(json, RAYTRACEABLE_OBJECTS), garbage);
   return empty;
 }
 
 static size_t get_integer(json_object *current) {
   if (current != NULL && current->type == JSON_NUMBER) {
-    int real_number = (int) current->value.number;
+    int real_number = (int)current->value.number;
     if (real_number < 0) {
       fprintf(stderr, "Invalid number for the ray tracer\n");
       exit(EXIT_FAILURE);
@@ -102,7 +103,6 @@ static size_t get_integer(json_object *current) {
     fprintf(stderr, "Cannot parse integer \n");
     exit(EXIT_FAILURE);
   }
-
 }
 
 static double get_double(json_object *current) {
@@ -117,7 +117,7 @@ static double get_double(json_object *current) {
   }
 }
 
-//To avoid recursion with double
+// To avoid recursion with double
 static double get_limit_double(json_object *current) {
   if (current != NULL && current->type == JSON_NUMBER) {
     double real_number = current->value.number;
@@ -150,7 +150,8 @@ static vector get_vector_or_hemisphere(json_object *current, bool is_normal) {
   }
   json_object *hemisphere = get_json_object(current, HEMISPHERE_TAG);
   if (hemisphere != NULL) {
-    normal surface_normal = get_vector(get_json_object(hemisphere, NORMAL_TAG), true);
+    normal surface_normal =
+        get_vector(get_json_object(hemisphere, NORMAL_TAG), true);
     vector center = get_vector(get_json_object(hemisphere, CENTER), false);
     double spread = get_double(get_json_object(hemisphere, SPREAD_TAG));
     if (spread < 0.0) {
@@ -175,7 +176,6 @@ static vector get_vector_or_hemisphere(json_object *current, bool is_normal) {
   } else {
     return get_vector(current, is_normal);
   }
-
 }
 
 static matrix get_transformaiton_matrix(json_object *current) {
@@ -253,11 +253,7 @@ static color_RGB get_color(json_object *current) {
     fprintf(stderr, "Cannot parse color \n");
     exit(EXIT_FAILURE);
   }
-  color_RGB color = {
-      .red = 0,
-      .green = 0,
-      .blue = 0
-  };
+  color_RGB color = {.red = 0, .green = 0, .blue = 0};
 
   color.red = get_double(get_json_object(current, COLOR_R));
   if (color.red > (255.0)) {
@@ -301,14 +297,17 @@ static properties get_material(json_object *current) {
   };
 
   material.color = get_color(get_json_object(current, COLOR));
-  material.emmitance = get_double(get_json_object(current, MATERIAL_EMMITANCE)) + COLOR_ERROR;
+  material.emmitance =
+      get_double(get_json_object(current, MATERIAL_EMMITANCE)) + COLOR_ERROR;
   material.p_diffract = get_double(get_json_object(current, MATERIAL_P_DIFF));
-  material.angle_spread_reflect = get_double(get_json_object(current, MATERIAL_SPREAD));
+  material.angle_spread_reflect =
+      get_double(get_json_object(current, MATERIAL_SPREAD));
   material.refractive_index = NAN;
   material.is_dielectric = false;
   material.is_absorbing = false;
 
-  json_object *refractive_index = get_json_object(current, REFRACTIVE_INDEX_TAG);
+  json_object *refractive_index =
+      get_json_object(current, REFRACTIVE_INDEX_TAG);
   if (refractive_index != NULL && refractive_index->type == JSON_NUMBER) {
     material.is_dielectric = true;
     material.refractive_index = refractive_index->value.number;
@@ -319,7 +318,8 @@ static properties get_material(json_object *current) {
     material.p_diffract = 0.5;
   }
 
-  if (material.angle_spread_reflect < 0.0 || material.angle_spread_reflect > 360.0) {
+  if (material.angle_spread_reflect < 0.0 ||
+      material.angle_spread_reflect > 360.0) {
     fprintf(stderr, "Invalid angle, setting default \n");
     material.angle_spread_reflect = ERROR;
   }
@@ -337,15 +337,13 @@ static camera get_camera(json_object *current) {
     fprintf(stderr, "Cannot parse camera \n");
     exit(EXIT_FAILURE);
   }
-  camera camara = {
-      .fov = 90,
-      .position = origin_vector,
-      .up = origin_vector
-  };
+  camera camara = {.fov = 90, .position = origin_vector, .up = origin_vector};
 
   camara.fov = get_double(get_json_object(current, CAMERA_FOV));
-  camara.position = get_vector_or_hemisphere(get_json_object(current, CAMERA_POSITION), false);
-  camara.up = get_vector_or_hemisphere(get_json_object(current, CAMERA_UP), true);
+  camara.position = get_vector_or_hemisphere(
+      get_json_object(current, CAMERA_POSITION), false);
+  camara.up =
+      get_vector_or_hemisphere(get_json_object(current, CAMERA_UP), true);
 
   if (camara.fov < 0.0) {
     fprintf(stderr, "Invalid fov, setting default \n");
@@ -369,7 +367,8 @@ static list *get_objects(json_object *current, object_array *garbage) {
   for (size_t i = 0; i < current->length; i++) {
 
     json_object *object_raytraceable = get_json_element(current, i);
-    if (object_raytraceable == NULL || object_raytraceable->type != JSON_OBJECT) {
+    if (object_raytraceable == NULL ||
+        object_raytraceable->type != JSON_OBJECT) {
       fprintf(stderr, "Invalid internal object \n");
       exit(EXIT_FAILURE);
     }
@@ -381,7 +380,8 @@ static list *get_objects(json_object *current, object_array *garbage) {
     }
 
     if (strncmp(tag->value.string, SPHERE, MAX_STRING_SIZE) == 0) {
-      json_object *repeat = get_json_object(object_raytraceable, RAYTRACEABLE_REPEAT);
+      json_object *repeat =
+          get_json_object(object_raytraceable, RAYTRACEABLE_REPEAT);
       if (repeat != NULL) {
         size_t repetitions = get_integer(repeat);
         for (size_t j = 0; j < repetitions; j++) {
@@ -430,7 +430,8 @@ static object *get_sphere(json_object *current, object_array *garbage) {
     sphere_geometry->radio = 2.0;
   }
 
-  sphere_geometry->center = get_vector_or_hemisphere(get_json_object(current, CENTER), false);
+  sphere_geometry->center =
+      get_vector_or_hemisphere(get_json_object(current, CENTER), false);
 
   properties sphere_material = get_material(get_json_object(current, MATERIAL));
 
@@ -438,9 +439,11 @@ static object *get_sphere(json_object *current, object_array *garbage) {
   array_push(garbage, sphere_object);
   sphere_object->geometry = sphere_geometry;
   sphere_object->material = sphere_material;
-  sphere_object->get_geometry_collition = (geometry_collition (*)(void *, ray)) get_sphere_collition;
-  sphere_object->transform_geometry = (void (*)(matrix, void *)) transform_sphere_with_mutation;
-  sphere_object->get_bounding_box = (box (*)(void *)) get_sphere_bounding_box;
+  sphere_object->get_geometry_collition =
+      (geometry_collition(*)(void *, ray))get_sphere_collition;
+  sphere_object->transform_geometry =
+      (void (*)(matrix, void *))transform_sphere_with_mutation;
+  sphere_object->get_bounding_box = (box(*)(void *))get_sphere_bounding_box;
 
   sphere_object->bounding_box = get_sphere_bounding_box(sphere_geometry);
   sphere_object->surface_area = get_sphere_area(sphere_geometry);
@@ -460,8 +463,10 @@ static object *get_plane(json_object *current, object_array *garbage) {
     plane_geometry->radio = 2.0;
   }
 
-  plane_geometry->center = get_vector_or_hemisphere(get_json_object(current, CENTER), false);
-  plane_geometry->surface_normal = get_vector_or_hemisphere(get_json_object(current, NORMAL_TAG), true);
+  plane_geometry->center =
+      get_vector_or_hemisphere(get_json_object(current, CENTER), false);
+  plane_geometry->surface_normal =
+      get_vector_or_hemisphere(get_json_object(current, NORMAL_TAG), true);
 
   properties plane_material = get_material(get_json_object(current, MATERIAL));
 
@@ -469,9 +474,11 @@ static object *get_plane(json_object *current, object_array *garbage) {
   array_push(garbage, plane_object);
   plane_object->geometry = plane_geometry;
   plane_object->material = plane_material;
-  plane_object->get_geometry_collition = (geometry_collition (*)(void *, ray)) get_plane_collition;
-  plane_object->transform_geometry = (void (*)(matrix, void *)) transform_plane_with_mutation;
-  plane_object->get_bounding_box = (box (*)(void *)) get_plane_bounding_box;
+  plane_object->get_geometry_collition =
+      (geometry_collition(*)(void *, ray))get_plane_collition;
+  plane_object->transform_geometry =
+      (void (*)(matrix, void *))transform_plane_with_mutation;
+  plane_object->get_bounding_box = (box(*)(void *))get_plane_bounding_box;
 
   plane_object->bounding_box = get_plane_bounding_box(plane_geometry);
   plane_object->surface_area = get_plane_area(plane_geometry);
@@ -486,38 +493,39 @@ static mesh_container get_obj(json_object *current, object_array *garbage) {
 
   json_object *path = get_json_object(current, FILE_PATH);
   double scale = get_double(get_json_object(current, SCALE));
-  properties polygon_material = get_material(get_json_object(current, MATERIAL));
+  properties polygon_material =
+      get_material(get_json_object(current, MATERIAL));
 
   json_object *transformations = get_json_object(current, TRANSFORMATIONS_TAG);
   matrix transformation = identity_matrix;
   if (transformations != NULL && transformations->type == JSON_ARRAY) {
     for (size_t i = 0; i < transformations->length; i++) {
-      matrix element = get_transformaiton_matrix(get_json_element(transformations, i));
+      matrix element =
+          get_transformaiton_matrix(get_json_element(transformations, i));
       transformation = mul_matrix(element, transformation);
     }
-
   }
-  mesh_container container = {
-      .length = 0,
-      .triangles = NULL
-  };
+  mesh_container container = {.length = 0, .triangles = NULL};
   if (path->type == JSON_STRING) {
     file_type_surface file_type = get_file_type(path->value.string);
     switch (file_type) {
-      case FILE_TYPE_SURFACE_OBJ: {
-        obj_container obj_file = read_obj_file(path->value.string, scale, polygon_material, transformation, garbage);
-        container.length = obj_file.length;
-        container.triangles = obj_file.triangles;
-        break;
-      }
-      case FILE_TYPE_SURFACE_STL: {
-        stl_container stl_file = read_stl_file(path->value.string, scale, polygon_material, transformation);
-        container.length = stl_file.length;
-        container.triangles = stl_file.triangles;
-        break;
-      }
-      default:fprintf(stderr, "Cannot parse path \n");
-        exit(EXIT_FAILURE);
+    case FILE_TYPE_SURFACE_OBJ: {
+      obj_container obj_file = read_obj_file(
+          path->value.string, scale, polygon_material, transformation, garbage);
+      container.length = obj_file.length;
+      container.triangles = obj_file.triangles;
+      break;
+    }
+    case FILE_TYPE_SURFACE_STL: {
+      stl_container stl_file = read_stl_file(path->value.string, scale,
+                                             polygon_material, transformation);
+      container.length = stl_file.length;
+      container.triangles = stl_file.triangles;
+      break;
+    }
+    default:
+      fprintf(stderr, "Cannot parse path \n");
+      exit(EXIT_FAILURE);
     }
 
   } else {
