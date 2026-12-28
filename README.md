@@ -25,6 +25,29 @@ All scenes must contain:
 - *ambient color*: is the color sorrounding all the objects, when the ray doesn't hit something it is the default color.
 - *objects*: the array of objects that are part of the scene.
 
+Optional parameters:
+
+- *environment cube*: images that surround the scene, they light the objects and are visible in the background and reflections. PNG and 24 bit BMP files are supported. 
+It can be an array of 6 paths in the order right (+x), left (-x), top (+y), bottom (-y), front (+z), back (-z), or the path of a single image with the 6 faces in a horizontal cross (4x3 faces). 
+When it is present the *ambient color* is not used. There is an example in `assets/environment.json`.
+- *noise threshold*: when it is greater than 0.0 every pixel stops tracing rays once its estimated error is below this value (0.01 is 1% of the brightness of the screen), and *rays* becomes the maximum number of rays per pixel. 
+- *seed*: an integer that makes the random values repeatable, the same seed produces exactly the same image.
+
+```
+{
+    "noise threshold" : 0.01,
+    "seed" : 7,
+    "environment cube" : [
+        "../assets/sky/right.png",
+        "../assets/sky/left.png",
+        "../assets/sky/top.png",
+        "../assets/sky/bottom.png",
+        "../assets/sky/front.png",
+        "../assets/sky/back.png"
+    ]
+}
+```
+
 ```
 {
     "width" : 1920,

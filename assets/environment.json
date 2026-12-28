@@ -1,0 +1,192 @@
+{
+    "width": 1280,
+    "height": 720,
+    "rays": 1024,
+    "noise threshold": 0.01,
+    "bounces": 12,
+    "threads": 10,
+    "seed": 7,
+    "output": {
+        "path": "../out/environment.bmp"
+    },
+    "environment cube": [
+        "../assets/sky/right.png",
+        "../assets/sky/left.png",
+        "../assets/sky/top.png",
+        "../assets/sky/bottom.png",
+        "../assets/sky/front.png",
+        "../assets/sky/back.png"
+    ],
+    "camera": {
+        "fov": 30,
+        "up": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0
+        },
+        "position": {
+            "x": 6.0,
+            "y": 13.0,
+            "z": -62.0
+        }
+    },
+    "focus": {
+        "x": 0.0,
+        "y": 9.0,
+        "z": 0.0
+    },
+    "ambient color": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+    },
+    "objects": [
+        {
+            "type": "OBJ",
+            "scale": 7.0,
+            "path": "../assets/bunny.obj",
+            "material": {
+                "color": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.0,
+                "angle of spread": 6.0,
+                "refractive index": 1.45
+            },
+            "transformations": [
+                {
+                    "rx": 0.0,
+                    "ry": 180.0,
+                    "rz": 0.0,
+                    "tx": 0.0,
+                    "ty": 0.0,
+                    "tz": 0.0
+                }
+            ]
+        },
+        {
+            "type": "sphere",
+            "radius": 6.0,
+            "center": {
+                "x": -19.0,
+                "y": 6.0,
+                "z": 4.0
+            },
+            "material": {
+                "color": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.0,
+                "angle of spread": 0.0,
+                "refractive index": 1.5
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 5.0,
+            "center": {
+                "x": 18.0,
+                "y": 5.0,
+                "z": 2.0
+            },
+            "material": {
+                "color": {
+                    "r": 235,
+                    "g": 190,
+                    "b": 110
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.0,
+                "angle of spread": 2.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 3.0,
+            "center": {
+                "x": 12.0,
+                "y": 3.0,
+                "z": -13.0
+            },
+            "material": {
+                "color": {
+                    "r": 190,
+                    "g": 40,
+                    "b": 45
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7,
+                "angle of spread": 4.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 3.0,
+            "center": {
+                "x": -11.0,
+                "y": 3.0,
+                "z": -13.0
+            },
+            "material": {
+                "color": {
+                    "r": 190,
+                    "g": 225,
+                    "b": 255
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.0,
+                "angle of spread": 25.0,
+                "refractive index": 1.45
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 2.2,
+            "center": {
+                "x": 1.0,
+                "y": 2.2,
+                "z": -19.0
+            },
+            "material": {
+                "color": {
+                    "r": 60,
+                    "g": 110,
+                    "b": 200
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.85,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "plane",
+            "radius": 60.0,
+            "center": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "normal": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0
+            },
+            "material": {
+                "color": {
+                    "r": 170,
+                    "g": 160,
+                    "b": 150
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.85,
+                "angle of spread": 12.0
+            }
+        }
+    ]
+}

@@ -11,5 +11,7 @@
 !bunny.obj
 !example.json
 !bunny.json
+!environment.json
+!assets/sky/*.png
 /.idea/*
 /build/cmake-build-*
