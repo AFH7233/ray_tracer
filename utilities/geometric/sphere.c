@@ -1,27 +1,27 @@
 #include "sphere.h"
 
-geometry_collition get_sphere_collition(sphere *bola, ray pixel_ray) {
-
-  vector ray_sphere = sub_vector(pixel_ray.origin, bola->center);
-  double b = dot(pixel_ray.direction, ray_sphere);
-  double discriminante = b * b - (dot(ray_sphere, ray_sphere) - bola->radio * bola->radio);
-  if (discriminante < ERROR) {
-    geometry_collition result = {.is_hit = false};
-    return result;
-  } else {
-    double c = sqrt(discriminante);
-    double t = (-b - c) > ERROR ? -b - c : ((-b + c) > ERROR ? (-b + c) : 0.0);
-    if (t < ERROR) {
-      geometry_collition result = {.is_hit = false};
-      return result;
-    }
-    geometry_collition result = {.is_hit = true};
-    result.point = get_ray_point(pixel_ray, t);
-    result.surface_normal = to_normal(sub_vector(bola->center, result.point));
-    result.distance = t;
-    return result;
+double get_sphere_distance(sphere *restrict bola, const ray *pixel_ray) {
+  vector ray_sphere = sub_vector(pixel_ray->origin, bola->center);
+  double b = dot(pixel_ray->direction, ray_sphere);
+  vector closest = sub_vector(ray_sphere, multiply(pixel_ray->direction, b));
+  double discriminante = bola->radio * bola->radio - dot(closest, closest);
+  if (discriminante < 0.0) {
+    return INFINITY;
   }
+  double c = sqrt(discriminante);
+  if (-b - c > ERROR) {
+    return -b - c;
+  }
+  return -b + c > ERROR ? -b + c : INFINITY;
+}
 
+geometry_surface get_sphere_surface(sphere *restrict bola, vector point) {
+  normal outward = to_normal(sub_vector(point, bola->center));
+  geometry_surface result = {
+      .surface_normal = outward,
+      .geometric_normal = outward
+  };
+  return result;
 }
 
 void transform_sphere_with_mutation(matrix transformation, sphere *restrict  bola) {

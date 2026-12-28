@@ -2,7 +2,8 @@
 
 static void center_obj(vector *arr, size_t length);
 
-stl_container read_stl_file(const char *file_name, double scale, properties material, matrix transformation) {
+stl_container read_stl_file(const char *file_name, double scale, properties material, matrix transformation,
+                            object_array *garbage) {
   FILE *file = fopen(file_name, "rb");
   if (file == NULL) {
     fprintf(stderr, "Cannot read file\n");
@@ -19,13 +20,21 @@ stl_container read_stl_file(const char *file_name, double scale, properties mate
   fseek(file, 80, SEEK_SET);
 
   uint32_t faces_size;
-  fread(&faces_size, sizeof(uint32_t), 1, file);
+  if (fread(&faces_size, sizeof(uint32_t), 1, file) != 1) {
+    fprintf(stderr, "Truncated stl file\n");
+    exit(EXIT_FAILURE);
+  }
 
   object *triangles = calloc(faces_size, sizeof(object));
   polygon *cloud = malloc(sizeof(polygon));
-  cloud->num_vertices = faces_size * 3;
-  cloud->vertices = calloc(faces_size * 3, sizeof(vector));
+  array_push(garbage, cloud);
+  cloud->is_transformed = false;
+  cloud->num_vertices = (size_t) faces_size * 3;
+  cloud->vertices = calloc((size_t) faces_size * 3, sizeof(vector));
   cloud->normals = calloc(faces_size, sizeof(normal));
+  array_push(garbage, triangles);
+  array_push(garbage, cloud->vertices);
+  array_push(garbage, cloud->normals);
   size_t vertices_index = 0;
   size_t normals_index = 0;
   for (size_t i = 0; i < faces_size; i++) {
@@ -51,6 +60,7 @@ stl_container read_stl_file(const char *file_name, double scale, properties mate
     vector vertex_3 = new_vector(x * scale, y * scale, z * scale);
 
     face *surface = malloc(sizeof(face));
+    array_push(garbage, surface);
     surface->cloud = cloud;
     surface->indices_vertex[0] = vertices_index;
     surface->indices_vertex[1] = vertices_index + 1;
@@ -70,7 +80,9 @@ stl_container read_stl_file(const char *file_name, double scale, properties mate
     triangles[i].geometry = surface;
     triangles[i].bounding_box = get_face_bounding_box(surface);
     triangles[i].surface_area = get_face_area(surface);
-    triangles[i].get_geometry_collition = (geometry_collition (*)(void *, ray)) get_face_collition_face_normal;
+    triangles[i].shape = SHAPE_TRIANGLE;
+    triangles[i].get_geometry_distance = (double (*)(void *, const ray *)) get_face_distance;
+    triangles[i].get_geometry_surface = (geometry_surface (*)(void *, vector)) get_face_surface_face_normal;
     triangles[i].get_bounding_box = (box (*)(void *)) get_face_bounding_box;
     triangles[i].transform_geometry = (void (*)(matrix, void *)) transform_face_with_mutation_face_normal;
     triangles[i].material = material;

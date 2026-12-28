@@ -17,28 +17,32 @@ struct properties {
   bool is_absorbing;
 };
 
+enum object_shape { SHAPE_SPHERE, SHAPE_PLANE, SHAPE_TRIANGLE };
+typedef enum object_shape object_shape;
+
 typedef struct object object;
 struct object {
   size_t id;
+  object_shape shape;
   box bounding_box;
   double surface_area;
   properties material;
   void *geometry;
-  geometry_collition (*get_geometry_collition)(void *, ray);
+  double (*get_geometry_distance)(void *, const ray *);
+  geometry_surface (*get_geometry_surface)(void *, vector);
   void (*transform_geometry)(matrix, void *);
   box (*get_bounding_box)(void *);
 };
 
 typedef struct collition collition;
 struct collition {
-  bool is_hit;
-  size_t id;
+  object *source;
   double distance;
   normal surface_normal;
+  normal geometric_normal;
   vector point;
-  properties material;
 };
 
-collition get_collition(object *restrict object_3D, ray pixel_ray);
+collition get_collition(object *restrict object_3D, const ray *pixel_ray, double distance);
 void transform_object(matrix transformation, object *object_3D);
 #endif

@@ -14,7 +14,8 @@ struct sphere {
   vector center;
 };
 
-geometry_collition get_sphere_collition(sphere *restrict bola, ray pixel_ray);
+double get_sphere_distance(sphere *restrict bola, const ray *pixel_ray);
+geometry_surface get_sphere_surface(sphere *restrict bola, vector point);
 void transform_sphere_with_mutation(matrix transformation, sphere *bola);
 box get_sphere_bounding_box(sphere *restrict  bola);
 double get_sphere_area(sphere *restrict  bola);

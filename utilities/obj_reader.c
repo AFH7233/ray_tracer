@@ -142,6 +142,7 @@ obj_container read_obj_file(char fileName[1],
   cloud->vertices = vertices;
 
   object *triangles = calloc(face_count, sizeof(object));
+  array_push(garbage, triangles);
   current_face = triangulated_faces;
   index = 0;
   while (current_face != NULL) {
@@ -157,7 +158,9 @@ obj_container read_obj_file(char fileName[1],
       triangles[index].geometry = surface;
       triangles[index].bounding_box = get_face_bounding_box(surface);
       triangles[index].surface_area = get_face_area(surface);
-      triangles[index].get_geometry_collition = (geometry_collition (*)(void *, ray)) get_face_collition;
+      triangles[index].shape = SHAPE_TRIANGLE;
+      triangles[index].get_geometry_distance = (double (*)(void *, const ray *)) get_face_distance;
+      triangles[index].get_geometry_surface = (geometry_surface (*)(void *, vector)) get_face_surface;
       triangles[index].get_bounding_box = (box (*)(void *)) get_face_bounding_box;
       triangles[index].transform_geometry = (void (*)(matrix, void *)) transform_face_with_mutation;
       triangles[index].material = material;
@@ -227,6 +230,10 @@ void free_obj(obj_container arr) {
   free(cloud);
 }
 
+static double get_angle(vector a, vector b) {
+  return acos(fmax(-1.0, fmin(1.0, dot(normalize(a), normalize(b)))));
+}
+
 static normal *create_vertex_normals(object *triangles,
                                      polygon *cloud,
                                      size_t vertex_count,
@@ -252,10 +259,13 @@ static normal *create_vertex_normals(object *triangles,
     vector vertex03 = cloud->vertices[surface->indices_vertex[2]];
 
     face_normals[i] = cross(normalize(sub_vector(vertex02, vertex01)), normalize(sub_vector(vertex03, vertex01)));
+    if (isnan(face_normals[i].x) || norma(face_normals[i]) == 0.0) {
+      continue;
+    }
     double angulos[3];
-    angulos[0] = acos(dot(normalize(sub_vector(vertex02, vertex01)), normalize(sub_vector(vertex03, vertex01))));
-    angulos[1] = acos(dot(normalize(sub_vector(vertex03, vertex02)), normalize(sub_vector(vertex01, vertex02))));
-    angulos[2] = acos(dot(normalize(sub_vector(vertex01, vertex03)), normalize(sub_vector(vertex02, vertex03))));
+    angulos[0] = get_angle(sub_vector(vertex02, vertex01), sub_vector(vertex03, vertex01));
+    angulos[1] = get_angle(sub_vector(vertex03, vertex02), sub_vector(vertex01, vertex02));
+    angulos[2] = get_angle(sub_vector(vertex01, vertex03), sub_vector(vertex02, vertex03));
 
     for (size_t j = 0; j < 3; j++) {
       normal result = multiply(face_normals[i], angulos[j]);

@@ -237,17 +237,17 @@ color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces,
   if (bounces > 0) {
     collition hitted_object = get_bvh_collition(root, pixel_ray);
 
-    if (hitted_object.is_hit && !hitted_object.material.is_absorbing) {
+    if (hitted_object.source != NULL && !hitted_object.source->material.is_absorbing) {
       normal surface_normal = hitted_object.surface_normal;
       vector surface_point = hitted_object.point;
       normal corrected_normal = dot(surface_normal, pixel_ray.direction) < 0.0
                                     ? surface_normal
                                     : multiply(surface_normal, -1.0);
       ray generated_pixel_ray;
-      if (hitted_object.material.is_dielectric) {
+      if (hitted_object.source->material.is_dielectric) {
         double n1 = stack.elements[stack.length - 1];
-        double n2 = hitted_object.material.refractive_index;
-        if (stack.ids[stack.length - 1] == hitted_object.id) {
+        double n2 = hitted_object.source->material.refractive_index;
+        if (stack.ids[stack.length - 1] == hitted_object.source->id) {
           n2 = stack.elements[stack.length - 2];
         }
         double n = n1 / n2;
@@ -256,26 +256,26 @@ color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces,
         if (cosT2 < 0.0) {
           generated_pixel_ray =
               specular_ray(corrected_normal, surface_point, pixel_ray,
-                           hitted_object.material.angle_spread_reflect);
+                           hitted_object.source->material.angle_spread_reflect);
         } else {
-          if (stack.ids[stack.length - 1] == hitted_object.id) {
+          if (stack.ids[stack.length - 1] == hitted_object.source->id) {
             stack.length--;
           } else {
             stack.elements[stack.length] =
-                hitted_object.material.refractive_index;
-            stack.ids[stack.length] = hitted_object.id;
+                hitted_object.source->material.refractive_index;
+            stack.ids[stack.length] = hitted_object.source->id;
             stack.length++;
           }
           double cosT = n * cosI + sqrt(cosT2);
           generated_pixel_ray =
               refract_ray(corrected_normal, surface_point, pixel_ray,
-                          hitted_object.material.angle_spread_reflect, cosT, n);
+                          hitted_object.source->material.angle_spread_reflect, cosT, n);
         }
       } else {
-        if (hitted_object.material.p_diffract < RAND(0.0, 1.0)) {
+        if (hitted_object.source->material.p_diffract < RAND(0.0, 1.0)) {
           generated_pixel_ray =
               specular_ray(corrected_normal, surface_point, pixel_ray,
-                           hitted_object.material.angle_spread_reflect);
+                           hitted_object.source->material.angle_spread_reflect);
         } else {
           generated_pixel_ray = diffuse_ray(corrected_normal, surface_point);
         }
@@ -284,20 +284,20 @@ color_RGB render_pixel(ray pixel_ray, bvh_tree *root, size_t bounces,
       // This was from wikipedia and worked better than my weird formula
       double p = 1.0 / (2.0 * M_PI);
       double cos_theta = dot(generated_pixel_ray.direction, corrected_normal);
-      color_RGB BRDF = divide_color(hitted_object.material.color, M_PI);
+      color_RGB BRDF = divide_color(hitted_object.source->material.color, M_PI);
 
       color_RGB incoming_color = render_pixel(
           generated_pixel_ray, root, (bounces - 1), ambient_color, stack);
-      color_RGB emmitance = scale_color(hitted_object.material.color,
-                                        hitted_object.material.emmitance);
+      color_RGB emmitance = scale_color(hitted_object.source->material.color,
+                                        hitted_object.source->material.emmitance);
       color_RGB result =
           add_color(emmitance, scale_color(mix_color(incoming_color, BRDF),
                                            cos_theta / p));
 
       return result;
-    } else if (hitted_object.is_hit) {
-      color_RGB emmitance = scale_color(hitted_object.material.color,
-                                        hitted_object.material.emmitance);
+    } else if (hitted_object.source != NULL) {
+      color_RGB emmitance = scale_color(hitted_object.source->material.color,
+                                        hitted_object.source->material.emmitance);
       return emmitance;
     } else {
       // return new_color_RGB( 0.5, 0.7, 1.0);

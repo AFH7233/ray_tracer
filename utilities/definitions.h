@@ -25,7 +25,9 @@
 #define new_sphere_object(geometria, mat) (object) { \
         .geometry = geometria, \
         .material = mat, \
-        .get_geometry_collition = (geometry_collition (*) (void*, ray)) get_sphere_collition, \
+        .shape = SHAPE_SPHERE, \
+        .get_geometry_distance = (double (*) (void*, const ray*)) get_sphere_distance, \
+        .get_geometry_surface = (geometry_surface (*) (void*, vector)) get_sphere_surface, \
         .transform_geometry = (void (*) (matrix, void*))  transform_sphere_with_mutation, \
         .bounding_box  = get_sphere_bounding_box(geometria), \
         .surface_area = get_sphere_area(geometria), \
@@ -35,7 +37,9 @@
 #define new_polygon_object(geometria, mat) (object) { \
         .geometry = geometria, \
         .material = mat, \
-        .get_geometry_collition = (geometry_collition (*) (void*, ray)) get_face_collition, \
+        .shape = SHAPE_TRIANGLE, \
+        .get_geometry_distance = (double (*) (void*, const ray*)) get_face_distance, \
+        .get_geometry_surface = (geometry_surface (*) (void*, vector)) get_face_surface, \
         .transform_geometry = (void (*) (matrix, void*))  transform_face_with_mutation, \
         .bounding_box  = get_face_bounding_box(geometria), \
         .surface_area = get_face_area(geometria), \
@@ -45,7 +49,9 @@
 #define fill_allocated_sphere_object(o, geometria, mat) { \
         o->geometry = geometria; \
         o->material = mat; \
-        o->get_geometry_collition = (geometry_collition (*) (void*, ray)) get_sphere_collition; \
+        o->shape = SHAPE_SPHERE; \
+        o->get_geometry_distance = (double (*) (void*, const ray*)) get_sphere_distance; \
+        o->get_geometry_surface = (geometry_surface (*) (void*, vector)) get_sphere_surface; \
         o->transform_geometry = (void (*) (matrix, void*))  transform_sphere_with_mutation; \
         o->bounding_box  = get_sphere_bounding_box(geometria); \
         o->surface_area = get_sphere_area(geometria); \

@@ -1,14 +1,14 @@
 #include "object.h"
 
-collition get_collition(object *restrict object_3D, ray pixel_ray) {
-  geometry_collition collision_data = object_3D->get_geometry_collition(object_3D->geometry, pixel_ray);
+collition get_collition(object *restrict object_3D, const ray *pixel_ray, double distance) {
+  vector point = get_ray_point((*pixel_ray), distance);
+  geometry_surface surface = object_3D->get_geometry_surface(object_3D->geometry, point);
   collition result = {
-      .is_hit = collision_data.is_hit,
-      .distance = collision_data.distance,
-      .surface_normal = collision_data.surface_normal,
-      .point = collision_data.point,
-      .material = object_3D->material,
-      .id = object_3D->id
+      .source = object_3D,
+      .distance = distance,
+      .surface_normal = surface.surface_normal,
+      .geometric_normal = surface.geometric_normal,
+      .point = point
   };
   return result;
 }

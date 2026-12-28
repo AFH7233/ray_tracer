@@ -14,12 +14,10 @@ struct ray {
   normal direction;
 };
 
-typedef struct geometry_collition geometry_collition;
-struct geometry_collition {
-  bool is_hit;
-  double distance;
+typedef struct geometry_surface geometry_surface;
+struct geometry_surface {
   normal surface_normal;
-  vector point;
+  normal geometric_normal;
 };
 
 ray diffuse_ray(normal surface_normal, vector surface_point);

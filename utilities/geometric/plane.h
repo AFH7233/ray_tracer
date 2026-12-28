@@ -12,7 +12,8 @@ struct plane {
   vector center;
 };
 
-geometry_collition get_plane_collition(plane *restrict circle, ray pixel_ray);
+double get_plane_distance(plane *restrict circle, const ray *pixel_ray);
+geometry_surface get_plane_surface(plane *restrict circle, vector point);
 void transform_plane_with_mutation(matrix transformation, plane *circle);
 box get_plane_bounding_box(plane *restrict  circle);
 double get_plane_area(plane *restrict  circle);

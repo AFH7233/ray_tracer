@@ -364,6 +364,7 @@ static list *get_objects(json_object *current, object_array *garbage) {
     exit(EXIT_FAILURE);
   }
   list *objects = new_list();
+  size_t next_id = 1;
   for (size_t i = 0; i < current->length; i++) {
 
     json_object *object_raytraceable = get_json_element(current, i);
@@ -386,29 +387,27 @@ static list *get_objects(json_object *current, object_array *garbage) {
         size_t repetitions = get_integer(repeat);
         for (size_t j = 0; j < repetitions; j++) {
           object *sphere_object = get_sphere(object_raytraceable, garbage);
-          sphere_object->id = (i + 1);
+          sphere_object->id = next_id++;
           objects = add_node(objects, sphere_object);
         }
 
       } else {
         object *sphere_object = get_sphere(object_raytraceable, garbage);
-        sphere_object->id = (i + 1);
+        sphere_object->id = next_id++;
         objects = add_node(objects, sphere_object);
       }
 
     } else if (strncmp(tag->value.string, PLANE_TAG, MAX_STRING_SIZE) == 0) {
       object *plane_object = get_plane(object_raytraceable, garbage);
-      plane_object->id = (i + 1);
+      plane_object->id = next_id++;
       objects = add_node(objects, plane_object);
     } else if (strncmp(tag->value.string, OBJ, MAX_STRING_SIZE) == 0) {
       mesh_container container = get_obj(object_raytraceable, garbage);
       for (size_t j = 0; j < container.length; j++) {
-        object *triangle = malloc(sizeof(object));
-        *triangle = container.triangles[j];
-        triangle->id = (i + 1);
-        objects = add_node(objects, triangle);
-        array_push(garbage, triangle);
+        container.triangles[j].id = next_id;
+        objects = add_node(objects, &container.triangles[j]);
       }
+      next_id++;
     } else {
       fprintf(stderr, "Unkown object \n");
       exit(EXIT_FAILURE);
@@ -439,8 +438,11 @@ static object *get_sphere(json_object *current, object_array *garbage) {
   array_push(garbage, sphere_object);
   sphere_object->geometry = sphere_geometry;
   sphere_object->material = sphere_material;
-  sphere_object->get_geometry_collition =
-      (geometry_collition(*)(void *, ray))get_sphere_collition;
+  sphere_object->shape = SHAPE_SPHERE;
+  sphere_object->get_geometry_distance =
+      (double (*)(void *, const ray *))get_sphere_distance;
+  sphere_object->get_geometry_surface =
+      (geometry_surface(*)(void *, vector))get_sphere_surface;
   sphere_object->transform_geometry =
       (void (*)(matrix, void *))transform_sphere_with_mutation;
   sphere_object->get_bounding_box = (box(*)(void *))get_sphere_bounding_box;
@@ -474,8 +476,11 @@ static object *get_plane(json_object *current, object_array *garbage) {
   array_push(garbage, plane_object);
   plane_object->geometry = plane_geometry;
   plane_object->material = plane_material;
-  plane_object->get_geometry_collition =
-      (geometry_collition(*)(void *, ray))get_plane_collition;
+  plane_object->shape = SHAPE_PLANE;
+  plane_object->get_geometry_distance =
+      (double (*)(void *, const ray *))get_plane_distance;
+  plane_object->get_geometry_surface =
+      (geometry_surface(*)(void *, vector))get_plane_surface;
   plane_object->transform_geometry =
       (void (*)(matrix, void *))transform_plane_with_mutation;
   plane_object->get_bounding_box = (box(*)(void *))get_plane_bounding_box;
@@ -518,7 +523,7 @@ static mesh_container get_obj(json_object *current, object_array *garbage) {
     }
     case FILE_TYPE_SURFACE_STL: {
       stl_container stl_file = read_stl_file(path->value.string, scale,
-                                             polygon_material, transformation);
+                                             polygon_material, transformation, garbage);
       container.length = stl_file.length;
       container.triangles = stl_file.triangles;
       break;

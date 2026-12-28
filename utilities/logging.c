@@ -15,69 +15,34 @@ void print_matrix(matrix matriz) {
   fprintf(stderr, "</Matrix> \n");
 }
 
-void print_bvh(bvh_tree *tree, size_t ident) {
+static void print_ident(size_t ident) {
+  for (size_t i = 0; i < ident; i++) {
+    fprintf(stderr, "   ");
+  }
+}
 
-  if (tree == NULL) {
+static void print_bvh_node(const bvh_tree *tree, uint32_t index, size_t ident) {
+  const bvh_node *node = &tree->nodes[index];
+  print_ident(ident);
+  fprintf(stderr, "<Tree> \n");
+  print_ident(ident);
+  fprintf(stderr, "min corner: %f %f %f \n", node->min[0], node->min[1], node->min[2]);
+  print_ident(ident);
+  fprintf(stderr, "max corner: %f %f %f \n", node->max[0], node->max[1], node->max[2]);
+  if (node->length > 0) {
+    print_ident(ident);
+    fprintf(stderr, "num: %u \n", node->length);
+  } else {
+    print_bvh_node(tree, node->first, ident + 1);
+    print_bvh_node(tree, node->first + 1, ident + 1);
+  }
+  print_ident(ident);
+  fprintf(stderr, "</Tree> \n");
+}
+
+void print_bvh(bvh_tree *tree, size_t ident) {
+  if (tree == NULL || tree->num_of_nodes == 0) {
     return;
   }
-
-  for (size_t i = 0; i < ident; i++) {
-    fprintf(stderr, "   ");
-  }
-  fprintf(stderr, "<Tree> \n");
-  if (tree->is_leaf) {
-    for (size_t i = 0; i < ident; i++) {
-      fprintf(stderr, "   ");
-    }
-    fprintf(stderr,
-            "min corner: %f %f %f \n",
-            tree->bounding_box.min_x,
-            tree->bounding_box.min_y,
-            tree->bounding_box.min_z);
-
-    for (size_t i = 0; i < ident; i++) {
-      fprintf(stderr, "   ");
-    }
-    fprintf(stderr,
-            "max corner: %f %f %f \n",
-            tree->bounding_box.max_x,
-            tree->bounding_box.max_y,
-            tree->bounding_box.max_z);
-
-    for (size_t i = 0; i < ident; i++) {
-      fprintf(stderr, "   ");
-    }
-
-#ifdef _WIN32
-    fprintf(stderr, "num: %I64u \n", tree->num_of_objects);
-#else
-    fprintf(stderr, "num: %ld \n", tree->num_of_objects);
-#endif
-
-  } else {
-    for (size_t i = 0; i < ident; i++) {
-      fprintf(stderr, "   ");
-    }
-    fprintf(stderr,
-            "min corner: %f %f %f \n",
-            tree->bounding_box.min_x,
-            tree->bounding_box.min_y,
-            tree->bounding_box.min_z);
-
-    for (size_t i = 0; i < ident; i++) {
-      fprintf(stderr, "   ");
-    }
-    fprintf(stderr,
-            "max corner: %f %f %f \n",
-            tree->bounding_box.max_x,
-            tree->bounding_box.max_y,
-            tree->bounding_box.max_z);
-
-    print_bvh(tree->left, ident + 1);
-    print_bvh(tree->right, ident + 1);
-  }
-  for (size_t i = 0; i < ident; i++) {
-    fprintf(stderr, "   ");
-  }
-  fprintf(stderr, "</Tree> \n");
+  print_bvh_node(tree, 0, ident);
 }
