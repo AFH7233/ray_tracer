@@ -45,6 +45,7 @@ int main(int argc, char *argv[]) {
   camera camara = escena.camara;
   vector to = escena.focus;
   matrix look_at = get_look_at(camara, to);
+  prepare_environment(&escena.surroundings, look_at);
 
   // Setup distance
   double aspect = width / (double)height;
@@ -94,7 +95,7 @@ int main(int argc, char *argv[]) {
       .seed = escena.seed,
       .tree = tree,
       .lights = &lights,
-      .ambient_color = escena.ambient_color,
+      .surroundings = &escena.surroundings,
       .pixels = pixels,
       .regions_width = regions_width,
       .regions_total = regions_width * regions_height,
@@ -133,6 +134,7 @@ int main(int argc, char *argv[]) {
   free_image(screen);
   free_light_set(&lights);
   free_bvh_tree(tree);
+  free_environment(&escena.surroundings);
   free_array(&garbage);
   return is_written ? EXIT_SUCCESS : EXIT_FAILURE;
 }
@@ -273,16 +275,39 @@ static double get_power_weight(double chosen, double other) {
   return chosen2 / (chosen2 + other * other);
 }
 
+static double get_environment_share(const render_job *restrict job) {
+  if (!can_sample_environment(job->surroundings)) {
+    return 0.0;
+  }
+  return job->lights->objects.length > 0 ? 0.5 : 1.0;
+}
+
 static color_RGB get_direct_light(const render_job *restrict job,
                                   const scatter *restrict surface, vector point,
-                                  sampler *random) {
+                                  double environment_share, sampler *random) {
   color_RGB black = new_color_RGB(0.0, 0.0, 0.0);
   double choice = next_sample(random);
   double u;
   double v;
   next_sample_2d(random, &u, &v);
 
-  light_sample light = sample_light(job->lights, point, choice, u, v);
+  light_sample light;
+  if (choice < environment_share) {
+    light.direction = sample_environment(job->surroundings,
+                                         choice / environment_share, u, v);
+    light.distance = INFINITY;
+    light.density =
+        environment_share *
+        get_environment_density(job->surroundings, light.direction);
+    light.color = get_environment_color(job->surroundings, light.direction);
+  } else {
+    light =
+        sample_light(job->lights, point,
+                     (choice - environment_share) / (1.0 - environment_share),
+                     u, v);
+    light.density *= 1.0 - environment_share;
+  }
+
   if (!(light.density > 0.0)) {
     return black;
   }
@@ -299,7 +324,9 @@ static color_RGB get_direct_light(const render_job *restrict job,
 
 color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
                        medium_stack *stack, sampler *random) {
-  bool has_direct_light = job->lights->objects.length > 0;
+  double environment_share = get_environment_share(job);
+  bool has_direct_light =
+      environment_share > 0.0 || job->lights->objects.length > 0;
   color_RGB result = new_color_RGB(0.0, 0.0, 0.0);
   color_RGB throughput = new_color_RGB(1.0, 1.0, 1.0);
   double density = 0.0;
@@ -308,7 +335,17 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
     collition hit = get_bvh_collition(job->tree, pixel_ray);
 
     if (hit.source == NULL) {
-      return add_color(result, mix_color(throughput, job->ambient_color));
+      double weight = 1.0;
+      if (density > 0.0 && environment_share > 0.0) {
+        weight = get_power_weight(
+            density, environment_share *
+                         get_environment_density(job->surroundings,
+                                                 pixel_ray.direction));
+      }
+      color_RGB incoming =
+          get_environment_color(job->surroundings, pixel_ray.direction);
+      return add_color(result,
+                       scale_color(mix_color(throughput, incoming), weight));
     }
 
     const properties *material = &hit.source->material;
@@ -317,7 +354,8 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
       if (density > 0.0) {
         weight = get_power_weight(
             density,
-            get_light_density(&hit, pixel_ray.origin, pixel_ray.direction));
+            (1.0 - environment_share) *
+                get_light_density(&hit, pixel_ray.origin, pixel_ray.direction));
       }
       color_RGB emmitance = get_emitted_color(hit.source);
       result = add_color(result,
@@ -344,7 +382,8 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
 
     scatter surface = new_scatter(&hit, pixel_ray.direction, stack);
     if (has_direct_light && !is_scatter_sharp(&surface)) {
-      color_RGB direct = get_direct_light(job, &surface, hit.point, random);
+      color_RGB direct = get_direct_light(job, &surface, hit.point,
+                                          environment_share, random);
       result = add_color(result, mix_color(throughput, direct));
     }
 

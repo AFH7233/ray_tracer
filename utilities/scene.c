@@ -2,6 +2,7 @@
 
 static scene to_scene(json_object *head, object_array *garbage);
 static size_t get_integer(json_object *current);
+static environment get_environment(json_object *current, color_RGB ambient_color);
 static double get_double(json_object *current);
 static double get_limit_double(json_object *current);
 static double get_random_double(json_object *current);
@@ -89,13 +90,40 @@ static scene to_scene(json_object *json, object_array *garbage) {
 
   empty.output_path = output_path;
 
-  empty.ambient_color = get_color(get_json_object(json, AMBIENT_COLOR_TAG));
+  color_RGB ambient_color = get_color(get_json_object(json, AMBIENT_COLOR_TAG));
+  empty.surroundings = get_environment(get_json_object(json, ENVIRONMENT_CUBE_TAG), ambient_color);
 
   empty.focus = get_vector_or_hemisphere(get_json_object(json, FOCUS), false);
   empty.camara = get_camera(get_json_object(json, CAMERA));
   empty.objects =
       get_objects(get_json_object(json, RAYTRACEABLE_OBJECTS), garbage);
   return empty;
+}
+
+static environment get_environment(json_object *current, color_RGB ambient_color) {
+  environment surroundings = new_environment(ambient_color);
+  if (current == NULL) {
+    return surroundings;
+  }
+  if (current->type == JSON_STRING) {
+    load_environment_cross(&surroundings, current->value.string);
+    return surroundings;
+  }
+  if (current->type != JSON_ARRAY || current->length != NUMBER_OF_FACES) {
+    fprintf(stderr, "The environment cube must be an image path or an array of 6 image paths\n");
+    exit(EXIT_FAILURE);
+  }
+  char *paths[NUMBER_OF_FACES];
+  for (size_t i = 0; i < NUMBER_OF_FACES; i++) {
+    json_object *path = get_json_element(current, i);
+    if (path == NULL || path->type != JSON_STRING) {
+      fprintf(stderr, "Invalid environment cube image path at index %zu\n", i);
+      exit(EXIT_FAILURE);
+    }
+    paths[i] = path->value.string;
+  }
+  load_environment_faces(&surroundings, paths);
+  return surroundings;
 }
 
 static size_t get_integer(json_object *current) {

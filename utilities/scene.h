@@ -2,6 +2,7 @@
 #define _SCENE_
 #include "camera.h"
 #include "dynamic_array.h"
+#include "environment.h"
 #include "geometric/algebra.h"
 #include "geometric/plane.h"
 #include "geometric/sphere.h"
@@ -74,6 +75,7 @@
 
 #define TRANSFORMATIONS_TAG "transformations"
 #define REFRACTIVE_INDEX_TAG "refractive index"
+#define ENVIRONMENT_CUBE_TAG "environment cube"
 #define ABSORBING_TAG "absorbing"
 #define NOISE_THRESHOLD_TAG "noise threshold"
 #define SEED_TAG "seed"
@@ -87,11 +89,11 @@ struct scene {
   size_t threads;
   size_t rays_per_pixel;
   size_t bounces;
-  color_RGB ambient_color;
   double noise_threshold;
   uint64_t seed;
   list *objects;
   char *output_path;
+  environment surroundings;
 };
 
 typedef struct mesh_container mesh_container;

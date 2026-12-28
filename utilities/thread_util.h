@@ -2,6 +2,7 @@
 #define _THREAD_UTIL_
 #include "bvh.h"
 #include "color.h"
+#include "environment.h"
 #include "light.h"
 #include <pthread.h>
 #include <stdatomic.h>
@@ -21,7 +22,7 @@ struct render_job {
   uint64_t seed;
   const bvh_tree *tree;
   const light_set *lights;
-  color_RGB ambient_color;
+  const environment *surroundings;
   color_RGB *pixels;
   size_t regions_width;
   size_t regions_total;

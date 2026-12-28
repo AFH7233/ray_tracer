@@ -19,6 +19,7 @@
 #include "json.h"
 #include "thread_util.h"
 #include "bvh.h"
+#include "environment.h"
 #include "light.h"
 #include "material.h"
 #include "sampler.h"
