@@ -78,7 +78,7 @@ static scene to_scene(json_object *json, object_array *garbage) {
     fprintf(stderr, "Invalid path, defaulting to result.bmp\n");
     exit(EXIT_FAILURE);
   }
-  strncpy(output_path, file->value.string, MAX_STRING_SIZE);
+  strncpy(output_path, file->value.string, MAX_STRING_SIZE_COPY);
 
   empty.output_path = output_path;
 
@@ -109,7 +109,7 @@ static double get_double(json_object *current) {
   if (current != NULL && current->type == JSON_NUMBER) {
     double real_number = current->value.number;
     return real_number;
-  } else if (current->type == JSON_OBJECT) {
+  } else if (current != NULL && current->type == JSON_OBJECT) {
     return get_random_double(current);
   } else {
     fprintf(stderr, "Cannot parse double \n");
@@ -273,7 +273,7 @@ static color_RGB get_color(json_object *current) {
     fprintf(stderr, "No negative colors \n");
     color.green = 0.0;
   }
-  color.green = color.green / 254.0;
+  color.green = color.green / 255.0;
 
   color.blue = get_double(get_json_object(current, COLOR_B));
   if (color.blue > (255.0)) {
@@ -298,7 +298,7 @@ static properties get_material(json_object *current) {
 
   material.color = get_color(get_json_object(current, COLOR));
   material.emmitance =
-      get_double(get_json_object(current, MATERIAL_EMMITANCE)) + COLOR_ERROR;
+      get_double(get_json_object(current, MATERIAL_EMMITANCE));
   material.p_diffract = get_double(get_json_object(current, MATERIAL_P_DIFF));
   material.angle_spread_reflect =
       get_double(get_json_object(current, MATERIAL_SPREAD));
@@ -311,6 +311,11 @@ static properties get_material(json_object *current) {
   if (refractive_index != NULL && refractive_index->type == JSON_NUMBER) {
     material.is_dielectric = true;
     material.refractive_index = refractive_index->value.number;
+  }
+
+  if (material.is_dielectric && !(material.refractive_index > 0.0)) {
+    fprintf(stderr, "Invalid refractive index, setting default \n");
+    material.refractive_index = 1.5;
   }
 
   if (material.p_diffract < 0.0 || material.p_diffract > 1.0) {
@@ -511,7 +516,7 @@ static mesh_container get_obj(json_object *current, object_array *garbage) {
     }
   }
   mesh_container container = {.length = 0, .triangles = NULL};
-  if (path->type == JSON_STRING) {
+  if (path != NULL && path->type == JSON_STRING) {
     file_type_surface file_type = get_file_type(path->value.string);
     switch (file_type) {
     case FILE_TYPE_SURFACE_OBJ: {

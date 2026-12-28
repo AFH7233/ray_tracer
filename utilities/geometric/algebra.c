@@ -18,14 +18,12 @@ normal random_sphere_direction(normal direction, double cone_angle_degree) {
   double spread = cone_angle_degree / 360.0;
 
   normal b3 = direction;
-  normal different = (fabs(b3.x) < 0.5) ? new_normal(1.0, 0.0, 0.0)
-                                        : new_normal(0.0, 1.0, 0.0);
-  normal b1 = cross(b3, different);
-  normal b2 = cross(b1, b3);
+  normal b1;
+  normal b2;
+  get_basis(b3, &b1, &b2);
 
   double z = RAND(cos(spread * M_PI), 1.0);
-  z = z > (1.0 - ERROR) ? 1.0 : z;
-  double r = sqrt(1.0 + ERROR - z * z);
+  double r = sqrt(fmax(0.0, 1.0 - z * z));
   double theta = RAND(-M_PI, M_PI);
   double x = r * cos(theta);
   double y = r * sin(theta);

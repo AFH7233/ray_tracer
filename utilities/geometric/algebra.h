@@ -101,6 +101,18 @@ static inline vector sub_vector(vector a, vector b) {
   return c;
 }
 
+static inline void get_basis(normal axis, normal *tangent, normal *bitangent) {
+  double sign = copysign(1.0, axis.z);
+  double a = -1.0 / (sign + axis.z);
+  double b = axis.x * axis.y * a;
+  *tangent = (normal){.x = 1.0 + sign * axis.x * axis.x * a,
+                      .y = sign * b,
+                      .z = -sign * axis.x,
+                      .w = 0.0};
+  *bitangent = (normal){
+      .x = b, .y = sign + axis.y * axis.y * a, .z = -axis.y, .w = 0.0};
+}
+
 static inline vector to_normal(vector a) {
   vector c = normalize(a);
   c.w = 0.0;

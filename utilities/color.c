@@ -56,20 +56,18 @@ color_RGB scale_color(color_RGB a, double k) {
   return c;
 }
 
+static double to_display(double value) {
+  if (!(value > 0.0)) {
+    return 0.0;
+  }
+  return value >= 1.0 ? 1.0 : pow(value, 1.0 / GAMMA);
+}
+
 pixel_color to_pixel_color(color_RGB normal) {
-  double red = normal.red > (1.0 - COLOR_ERROR) ? 1.0 : normal.red;
-  double green = normal.green > (1.0 - COLOR_ERROR) ? 1.0 : normal.green;
-  double blue = normal.blue > (1.0 - COLOR_ERROR) ? 1.0 : normal.blue;
-
-  // Gamma correction
-  int r = (int) (0.5 + pow(red, 1.0 / 2.2) * 255.0);
-  int g = (int) (0.5 + pow(green, 1.0 / 2.2) * 255.0);
-  int b = (int) (0.5 + pow(blue, 1.0 / 2.2) * 255.0);
-
   pixel_color pixel = {
-      .red = (unsigned char) r,
-      .blue = (unsigned char) b,
-      .green = (unsigned char) g
+      .red = (unsigned char) (0.5 + to_display(normal.red) * 255.0),
+      .green = (unsigned char) (0.5 + to_display(normal.green) * 255.0),
+      .blue = (unsigned char) (0.5 + to_display(normal.blue) * 255.0)
   };
   return pixel;
 }
