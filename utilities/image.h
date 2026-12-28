@@ -36,6 +36,7 @@ struct image {
 
 bool write_bmp(char const *const name, image image);
 image read_bmp(char const *const name);
+image read_image(char const *const name);
 image new_image(size_t width, size_t height);
 void free_image(image screen);
 void put_pixel(image image, size_t y, size_t x, pixel_color color);

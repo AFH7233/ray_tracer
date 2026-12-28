@@ -1,5 +1,5 @@
 #include "image.h"
-#include <stdint.h>
+#include "png_reader.h"
 
 #define MAX_BMP_SIDE 32768
 
@@ -168,4 +168,8 @@ image read_bmp(char const *const name) {
 
   free(buffer);
   return img;
+}
+
+image read_image(char const *const name) {
+  return is_png(name) ? read_png(name) : read_bmp(name);
 }
