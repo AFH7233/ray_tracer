@@ -26,5 +26,6 @@ color_RGB mix_color(color_RGB a, color_RGB b);
 color_RGB normalize_color(color_RGB a);
 color_RGB scale_color(color_RGB a, double k);
 pixel_color to_pixel_color(color_RGB a);
+double get_visible_error(double brightness, double deviation);
 
 #endif

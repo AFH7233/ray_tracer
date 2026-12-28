@@ -26,6 +26,7 @@ struct object {
   object_shape shape;
   box bounding_box;
   double surface_area;
+  double light_probability;
   properties material;
   void *geometry;
   double (*get_geometry_distance)(void *, const ray *);

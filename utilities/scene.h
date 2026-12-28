@@ -9,7 +9,9 @@
 #include "json.h"
 #include "obj_reader.h"
 #include "object.h"
+#include "sampler.h"
 #include "stl_reader.h"
+#include <time.h>
 
 #define RAYTRACEABLE_TYPE "type"
 
@@ -73,6 +75,8 @@
 #define TRANSFORMATIONS_TAG "transformations"
 #define REFRACTIVE_INDEX_TAG "refractive index"
 #define ABSORBING_TAG "absorbing"
+#define NOISE_THRESHOLD_TAG "noise threshold"
+#define SEED_TAG "seed"
 
 typedef struct scene scene;
 struct scene {
@@ -84,6 +88,8 @@ struct scene {
   size_t rays_per_pixel;
   size_t bounces;
   color_RGB ambient_color;
+  double noise_threshold;
+  uint64_t seed;
   list *objects;
   char *output_path;
 };

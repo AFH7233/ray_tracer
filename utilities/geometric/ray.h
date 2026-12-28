@@ -20,13 +20,4 @@ struct geometry_surface {
   normal geometric_normal;
 };
 
-ray diffuse_ray(normal surface_normal, vector surface_point);
-ray specular_ray(normal surface_normal, vector surface_point, ray incoming_ray, double angle_spread);
-ray refract_ray(normal surface_normal,
-                vector surface_point,
-                ray incoming_ray,
-                double angle_spread,
-                double cosT,
-                double n);
-
 #endif

@@ -19,6 +19,9 @@
 #include "json.h"
 #include "thread_util.h"
 #include "bvh.h"
+#include "light.h"
+#include "material.h"
+#include "sampler.h"
 
 
 // geometria must be a pointer to a sphere
@@ -50,6 +53,7 @@
         o->geometry = geometria; \
         o->material = mat; \
         o->shape = SHAPE_SPHERE; \
+        o->light_probability = 0.0; \
         o->get_geometry_distance = (double (*) (void*, const ray*)) get_sphere_distance; \
         o->get_geometry_surface = (geometry_surface (*) (void*, vector)) get_sphere_surface; \
         o->transform_geometry = (void (*) (matrix, void*))  transform_sphere_with_mutation; \

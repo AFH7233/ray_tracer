@@ -71,3 +71,7 @@ pixel_color to_pixel_color(color_RGB normal) {
   };
   return pixel;
 }
+
+double get_visible_error(double brightness, double deviation) {
+  return 0.5 * (to_display(brightness + deviation) - to_display(brightness - deviation));
+}

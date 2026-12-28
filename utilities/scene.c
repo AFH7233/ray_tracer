@@ -64,6 +64,13 @@ static scene to_scene(json_object *json, object_array *garbage) {
     empty.rays_per_pixel = 10;
   }
 
+  json_object *noise_threshold = get_json_object(json, NOISE_THRESHOLD_TAG);
+  empty.noise_threshold = noise_threshold != NULL ? get_double(noise_threshold) : 0.0;
+
+  json_object *seed = get_json_object(json, SEED_TAG);
+  empty.seed = seed != NULL ? get_integer(seed) : (uint64_t) time(NULL);
+  seed_fast_rand(mix_bits(empty.seed));
+
   char *output_path = calloc(MAX_STRING_SIZE, sizeof(char));
   array_push(garbage, output_path);
 
@@ -444,6 +451,7 @@ static object *get_sphere(json_object *current, object_array *garbage) {
   sphere_object->geometry = sphere_geometry;
   sphere_object->material = sphere_material;
   sphere_object->shape = SHAPE_SPHERE;
+  sphere_object->light_probability = 0.0;
   sphere_object->get_geometry_distance =
       (double (*)(void *, const ray *))get_sphere_distance;
   sphere_object->get_geometry_surface =
@@ -482,6 +490,7 @@ static object *get_plane(json_object *current, object_array *garbage) {
   plane_object->geometry = plane_geometry;
   plane_object->material = plane_material;
   plane_object->shape = SHAPE_PLANE;
+  plane_object->light_probability = 0.0;
   plane_object->get_geometry_distance =
       (double (*)(void *, const ray *))get_plane_distance;
   plane_object->get_geometry_surface =

@@ -1,29 +1,34 @@
 #ifndef _THREAD_UTIL_
 #define _THREAD_UTIL_
-#include <stdlib.h>
-#include <stdbool.h>
 #include "bvh.h"
-#include "image.h"
+#include "color.h"
+#include "light.h"
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
 
-enum thread_status { IDLE, IN_PROGRESS, FINISHED, PROCESSED };
-typedef enum thread_status thread_status;
-
-typedef struct ray_thread ray_thread;
-struct ray_thread {
+typedef struct render_job render_job;
+struct render_job {
   size_t rays_per_pixel;
-  size_t start_w;
-  size_t end_w;
-  size_t start_h;
-  size_t end_h;
   size_t width;
   size_t height;
   size_t bounces;
   double aspect;
   double distance;
+  double noise_threshold;
+  uint64_t seed;
+  const bvh_tree *tree;
+  const light_set *lights;
   color_RGB ambient_color;
-  bvh_tree *tree;
-  image strip;
-  volatile _Atomic (thread_status) status;
+  color_RGB *pixels;
+  size_t regions_width;
+  size_t regions_total;
+  atomic_size_t next_region;
+  atomic_size_t traced_rays;
+  size_t finished_regions;
+  pthread_mutex_t progress_lock;
 };
 
 #endif
