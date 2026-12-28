@@ -141,8 +141,8 @@ int main(int argc, char *argv[]) {
       data[k].status = PROCESSED;
       for (size_t i = data[k].start_w, m = 0; i < data[k].end_w; i++, m++) {
         for (size_t j = data[k].start_h, n = 0; j < data[k].end_h; j++, n++) {
-          pixel_color color = get_pixel(data[k].strip, m, n);
-          put_pixel(screen, i, j, color);
+          pixel_color color = get_pixel(data[k].strip, n, m);
+          put_pixel(screen, j, i, color);
         }
       }
       available = available >= escena.threads ? escena.threads : available + 1;
@@ -219,7 +219,7 @@ void *render_thread_pixel(void *thread_data) {
       ray_color = divide_color(ray_color, data->rays_per_pixel);
       pixel_color final_color = to_pixel_color(ray_color);
 
-      put_pixel(data->strip, m, n, final_color);
+      put_pixel(data->strip, n, m, final_color);
       n++;
     }
     m++;
