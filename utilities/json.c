@@ -78,9 +78,9 @@ json_object *read_json(char *const file_name) {
           if ((line[index]) == TAG_DELIMITER) {
             char *tag = calloc(MAX_STRING_SIZE, sizeof(char));
             tag[0] = '\0';
-            char open[2];
-            char close[2];
-            int read = sscanf(&line[index], "%[\"]%[^\"\n\r]%[\"]", open, tag, close);
+            char open[2] = {0};
+            char close[2] = {0};
+            int read = sscanf(&line[index], "%1[\"]%199[^\"\n\r]%1[\"]", open, tag, close);
             if (read < 3) {
               fprintf(stderr, "TAG SEARCH: I can't parse it\n");
               exit(EXIT_FAILURE);
@@ -128,11 +128,11 @@ json_object *read_json(char *const file_name) {
             close[0] = '\0';
 
             //int read = sscanf(&line[index], "%%[\"]%[0-9a-zA-Z\\:./ ]%[\"]", open, value, close);
-            int read = sscanf(&line[index], "%[\"]%[^\"\n\r]%[\"]", open, value, close);
+            int read = sscanf(&line[index], "%1[\"]%199[^\"\n\r]%1[\"]", open, value, close);
 
             if (read < 3 || strnlen(open, MAX_STRING_SIZE) != 1 || strnlen(close, MAX_STRING_SIZE) != 1) {
-              free(value);
               printf("%s\n", value);
+              free(value);
               fprintf(stderr, "VALUE_SEARCH: I can't parse it\n");
               exit(EXIT_FAILURE);
             } else {
@@ -201,6 +201,9 @@ json_object *read_json(char *const file_name) {
           } else if ((line[index]) == ARRAY_OPEN) {
             index--;
             state = ARRAY_SEARCH;
+          } else if ((line[index]) == ARRAY_CLOSE) {
+            index--;
+            state = SEPARATOR_SEARCH;
           } else {
             if (!isspace(line[index])) {
               fprintf(stderr, "%d\n", line[index]);
@@ -280,7 +283,7 @@ json_object *read_json(char *const file_name) {
   while (current != NULL) {
     if (current->value != NULL) {
       parse_tree *node = (parse_tree *) current->value;
-      if ((node->type == TAG || node->type == VALUE_STRING) && node->value != NULL) {
+      if (node->value != NULL) {
         free(node->value);
         node->value = NULL;
       }
@@ -331,6 +334,7 @@ void free_json(json_object root[1]) {
       free_json(root->map[i]);
       root->map[i] = NULL;
     }
+    free(root->map);
     if (root->tag != NULL) {
       free(root->tag);
     }
@@ -482,7 +486,7 @@ static bool put(json_object **map, char *key, json_object *value) {
       map[index] = collision;
     } else {
       for (size_t i = 0; i < map[index]->length; i++) {
-        if (strncmp(map[index]->tag, key, MAX_STRING_SIZE) == 0) {
+        if (strncmp(map[index]->map[i]->tag, key, MAX_STRING_SIZE) == 0) {
           return false;
         }
       }
@@ -513,11 +517,11 @@ static json_object *get(json_object **map, char *key) {
   if (map[index] != NULL) {
     if (map[index]->type == JSON_COLLISION) {
       for (size_t i = 0; i < map[index]->length; i++) {
-        if (strncmp(map[index]->tag, key, MAX_STRING_SIZE) == 0) {
+        if (strncmp(map[index]->map[i]->tag, key, MAX_STRING_SIZE) == 0) {
           return map[index]->map[i];
         }
       }
-    } else {
+    } else if (strncmp(map[index]->tag, key, MAX_STRING_SIZE) == 0) {
       return map[index];
     }
   }

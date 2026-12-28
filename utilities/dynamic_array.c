@@ -69,4 +69,8 @@ void free_array(object_array *arr) {
       arr->elements[i] = NULL;
     }
   }
+  free(arr->elements);
+  arr->elements = NULL;
+  arr->length = 0;
+  arr->cap = 0;
 }
