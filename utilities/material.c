@@ -1,5 +1,7 @@
 #include "material.h"
 
+#define MIN_WIDE_HEIGHT 0.003
+
 static normal reflect(normal direction, normal axis) {
   return sub_vector(direction, multiply(axis, 2.0 * dot(direction, axis)));
 }
@@ -128,6 +130,20 @@ static double get_cone_density(const cone *lobe, normal direction, normal mirror
   return hits * lobe->weight / (2.0 * M_PI * lobe->height);
 }
 
+static bool is_wide_cone(const cone *lobe) {
+  return !lobe->is_sharp && lobe->height >= MIN_WIDE_HEIGHT;
+}
+
+double get_wide_density(const scatter *restrict surface, normal direction) {
+  normal mirrored = reflect(direction, surface->geometric_normal);
+  double cosine = fmax(0.0, dot(direction, surface->shading_normal)) + fmax(0.0, dot(mirrored, surface->shading_normal));
+  double density = surface->diffuse_weight * cosine / M_PI;
+  if (is_wide_cone(&surface->reflected)) {
+    density += get_cone_density(&surface->reflected, direction, mirrored);
+  }
+  return density;
+}
+
 double get_scatter_density(const scatter *restrict surface, normal direction) {
   normal mirrored = reflect(direction, surface->geometric_normal);
   if (dot(direction, surface->geometric_normal) <= 0.0) {
@@ -142,7 +158,7 @@ bool is_scatter_sharp(const scatter *restrict surface) {
 }
 
 scatter_sample sample_scatter(const scatter *restrict surface, sampler *random) {
-  scatter_sample result = {.is_sharp = false, .is_refracted = false};
+  scatter_sample result = {.is_sharp = false, .is_refracted = false, .is_wide = false};
   double choice = next_sample(random);
   double u;
   double v;
@@ -150,9 +166,11 @@ scatter_sample sample_scatter(const scatter *restrict surface, sampler *random) 
 
   if (choice < surface->diffuse_weight) {
     result.direction = sample_cosine(surface->shading_normal, u, v);
+    result.is_wide = true;
   } else if (choice < surface->diffuse_weight + surface->reflected.weight || surface->refracted.weight <= 0.0) {
     result.direction = sample_cone(&surface->reflected, u, v);
     result.is_sharp = surface->reflected.is_sharp;
+    result.is_wide = is_wide_cone(&surface->reflected);
   } else {
     result.direction = sample_cone(&surface->refracted, u, v);
     result.is_sharp = surface->refracted.is_sharp;

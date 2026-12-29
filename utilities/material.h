@@ -37,11 +37,13 @@ struct scatter_sample {
   double density;
   bool is_sharp;
   bool is_refracted;
+  bool is_wide;
 };
 
 scatter new_scatter(const collition *hit, normal incoming, const medium_stack *stack);
 scatter_sample sample_scatter(const scatter *restrict surface, sampler *random);
 double get_scatter_density(const scatter *restrict surface, normal direction);
+double get_wide_density(const scatter *restrict surface, normal direction);
 bool is_scatter_sharp(const scatter *restrict surface);
 void cross_medium(medium_stack *stack, const object *source);
 
