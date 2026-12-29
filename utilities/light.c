@@ -88,7 +88,7 @@ double get_light_density(const collition *hit, vector origin, normal direction) 
   return source->light_probability * hit->distance * hit->distance / (cosine * source->surface_area);
 }
 
-light_sample sample_light(const light_set *restrict lights, vector origin, double choice, double u, double v) {
+static object *choose_light(const light_set *restrict lights, double choice) {
   size_t low = 0;
   size_t high = lights->objects.length - 1;
   while (low < high) {
@@ -100,7 +100,33 @@ light_sample sample_light(const light_set *restrict lights, vector origin, doubl
     }
   }
 
-  object *source = lights->objects.elements[low];
+  return lights->objects.elements[low];
+}
+
+light_point sample_light_point(const light_set *restrict lights, double choice, double u, double v) {
+  const object *source = choose_light(lights, choice);
+  light_point result = {
+      .density = source->light_probability / source->surface_area,
+      .is_two_sided = source->shape != SHAPE_SPHERE,
+      .color = get_emitted_color(source)
+  };
+  if (source->shape == SHAPE_SPHERE) {
+    const sphere *bola = source->geometry;
+    double z = 1.0 - 2.0 * u;
+    double r = sqrt(fmax(0.0, 1.0 - z * z));
+    double theta = 2.0 * M_PI * v;
+    result.surface_normal = new_normal(r * cos(theta), r * sin(theta), z);
+    result.point = add_vector(bola->center, multiply(result.surface_normal, bola->radio));
+  } else {
+    result.point = source->shape == SHAPE_PLANE ? sample_plane(source->geometry, u, v)
+                                                : sample_face(source->geometry, u, v);
+    result.surface_normal = source->get_geometry_surface(source->geometry, result.point).geometric_normal;
+  }
+  return result;
+}
+
+light_sample sample_light(const light_set *restrict lights, vector origin, double choice, double u, double v) {
+  object *source = choose_light(lights, choice);
   light_sample result = {.density = 0.0, .color = get_emitted_color(source)};
   if (source->shape == SHAPE_SPHERE) {
     result.direction = sample_sphere(source->geometry, origin, u, v);
