@@ -68,6 +68,12 @@ static scene to_scene(json_object *json, object_array *garbage) {
   json_object *noise_threshold = get_json_object(json, NOISE_THRESHOLD_TAG);
   empty.noise_threshold = noise_threshold != NULL ? get_double(noise_threshold) : 0.0;
 
+  json_object *caustic_photons = get_json_object(json, CAUSTIC_PHOTONS_TAG);
+  empty.caustic_photons = caustic_photons != NULL ? get_integer(caustic_photons) : 0;
+
+  json_object *caustic_radius = get_json_object(json, CAUSTIC_RADIUS_TAG);
+  empty.caustic_radius = caustic_radius != NULL ? get_double(caustic_radius) : 0.0;
+
   json_object *seed = get_json_object(json, SEED_TAG);
   empty.seed = seed != NULL ? get_integer(seed) : (uint64_t) time(NULL);
   seed_fast_rand(mix_bits(empty.seed));

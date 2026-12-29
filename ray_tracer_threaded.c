@@ -73,6 +73,18 @@ int main(int argc, char *argv[]) {
   light_set lights =
       new_light_set((object **)tree->objects.elements, tree->objects.length);
 
+  caustic_map caustics =
+      new_caustic_map(tree, &lights,
+                      (caustic_options){.photons = escena.caustic_photons,
+                                        .radius = escena.caustic_radius,
+                                        .bounces = escena.bounces,
+                                        .threads = escena.threads,
+                                        .seed = escena.seed});
+  if (caustics.length > 0) {
+    printf("Stored caustic photons\t%lu with radius\t%f\n",
+           (unsigned long)caustics.length, caustics.radius);
+  }
+
   /// I'll divide the image in squares of REGION_SIZE and the threads will work
   /// on them once one is freed
   size_t regions_width = (width + REGION_SIZE - 1) / REGION_SIZE;
@@ -95,6 +107,7 @@ int main(int argc, char *argv[]) {
       .seed = escena.seed,
       .tree = tree,
       .lights = &lights,
+      .caustics = &caustics,
       .surroundings = &escena.surroundings,
       .pixels = pixels,
       .regions_width = regions_width,
@@ -132,6 +145,7 @@ int main(int argc, char *argv[]) {
   free(hilos);
   free(pixels);
   free_image(screen);
+  free_caustic_map(&caustics);
   free_light_set(&lights);
   free_bvh_tree(tree);
   free_environment(&escena.surroundings);
@@ -284,7 +298,8 @@ static double get_environment_share(const render_job *restrict job) {
 
 static color_RGB get_direct_light(const render_job *restrict job,
                                   const scatter *restrict surface, vector point,
-                                  double environment_share, sampler *random) {
+                                  double environment_share, bool is_caustic,
+                                  sampler *random) {
   color_RGB black = new_color_RGB(0.0, 0.0, 0.0);
   double choice = next_sample(random);
   double u;
@@ -300,6 +315,8 @@ static color_RGB get_direct_light(const render_job *restrict job,
         environment_share *
         get_environment_density(job->surroundings, light.direction);
     light.color = get_environment_color(job->surroundings, light.direction);
+  } else if (is_caustic) {
+    return black;
   } else {
     light =
         sample_light(job->lights, point,
@@ -330,6 +347,9 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
   color_RGB result = new_color_RGB(0.0, 0.0, 0.0);
   color_RGB throughput = new_color_RGB(1.0, 1.0, 1.0);
   double density = 0.0;
+  bool has_caustics = job->caustics->length > 0;
+  bool is_from_wide = false;
+  bool is_caustic = false;
 
   for (size_t bounce = 0;; bounce++) {
     collition hit = get_bvh_collition(job->tree, pixel_ray);
@@ -349,7 +369,7 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
     }
 
     const properties *material = &hit.source->material;
-    if (material->emmitance > 0.0) {
+    if (material->emmitance > 0.0 && !is_caustic) {
       double weight = 1.0;
       if (density > 0.0) {
         weight = get_power_weight(
@@ -381,9 +401,15 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
     }
 
     scatter surface = new_scatter(&hit, pixel_ray.direction, stack);
+    is_caustic = has_caustics && is_from_wide && material->is_dielectric;
+    if (has_caustics && !material->is_dielectric) {
+      color_RGB caustic =
+          get_caustic_light(job->caustics, hit.point, &surface);
+      result = add_color(result, mix_color(throughput, caustic));
+    }
     if (has_direct_light && !is_scatter_sharp(&surface)) {
       color_RGB direct = get_direct_light(job, &surface, hit.point,
-                                          environment_share, random);
+                                          environment_share, is_caustic, random);
       result = add_color(result, mix_color(throughput, direct));
     }
 
@@ -391,6 +417,7 @@ color_RGB render_pixel(ray pixel_ray, const render_job *restrict job,
     if (next.is_refracted) {
       cross_medium(stack, hit.source);
     }
+    is_from_wide = material->is_dielectric ? is_from_wide : next.is_wide;
     density = next.density;
     pixel_ray = new_ray(hit.point, next.direction);
   }

@@ -79,6 +79,8 @@
 #define ABSORBING_TAG "absorbing"
 #define NOISE_THRESHOLD_TAG "noise threshold"
 #define SEED_TAG "seed"
+#define CAUSTIC_PHOTONS_TAG "caustic photons"
+#define CAUSTIC_RADIUS_TAG "caustic radius"
 
 typedef struct scene scene;
 struct scene {
@@ -91,6 +93,8 @@ struct scene {
   size_t bounces;
   double noise_threshold;
   uint64_t seed;
+  size_t caustic_photons;
+  double caustic_radius;
   list *objects;
   char *output_path;
   environment surroundings;

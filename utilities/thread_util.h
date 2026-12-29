@@ -1,6 +1,7 @@
 #ifndef _THREAD_UTIL_
 #define _THREAD_UTIL_
 #include "bvh.h"
+#include "caustics.h"
 #include "color.h"
 #include "environment.h"
 #include "light.h"
@@ -22,6 +23,7 @@ struct render_job {
   uint64_t seed;
   const bvh_tree *tree;
   const light_set *lights;
+  const caustic_map *caustics;
   const environment *surroundings;
   color_RGB *pixels;
   size_t regions_width;
