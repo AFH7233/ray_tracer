@@ -31,6 +31,9 @@ Optional parameters:
 It can be an array of 6 paths in the order right (+x), left (-x), top (+y), bottom (-y), front (+z), back (-z), or the path of a single image with the 6 faces in a horizontal cross (4x3 faces). 
 When it is present the *ambient color* is not used. There is an example in `assets/environment.json`.
 - *noise threshold*: when it is greater than 0.0 every pixel stops tracing rays once its estimated error is below this value (0.01 is 1% of the brightness of the screen), and *rays* becomes the maximum number of rays per pixel. 
+- *caustic photons*: the number of photons shot from the lights through the objects with a refractive index, they draw the bright patterns that glass leaves on other objects. 
+It works better with small and bright lights, the light of the environment does not shoot photons. There is an example in `assets/caustics.json`.
+- *caustic radius*: the size of the area where photons are averaged, smaller is sharper but needs more photons. By default it depends on the size of the glass objects.
 - *seed*: an integer that makes the random values repeatable, the same seed produces exactly the same image.
 
 ```

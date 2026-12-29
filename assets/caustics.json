@@ -1,0 +1,641 @@
+{
+    "width": 1280,
+    "height": 720,
+    "rays": 1024,
+    "noise threshold": 0.01,
+    "bounces": 16,
+    "threads": 10,
+    "seed": 7,
+    "output": {
+        "path": "../out/caustics.bmp"
+    },
+    "camera": {
+        "fov": 30,
+        "up": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0
+        },
+        "position": {
+            "x": 4.0,
+            "y": 19.0,
+            "z": -62.0
+        }
+    },
+    "focus": {
+        "x": 0.0,
+        "y": 8.0,
+        "z": 0.0
+    },
+    "ambient color": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+    },
+    "objects": [
+        {
+            "type": "OBJ",
+            "scale": 7.0,
+            "path": "../assets/bunny.obj",
+            "material": {
+                "color": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.0,
+                "angle of spread": 0.0,
+                "refractive index": 1.45
+            },
+            "transformations": [
+                {
+                    "rx": 0.0,
+                    "ry": 180.0,
+                    "rz": 0.0,
+                    "tx": 0.0,
+                    "ty": 0.0,
+                    "tz": 0.0
+                }
+            ]
+        },
+        {
+            "type": "sphere",
+            "radius": 1.128340317632831,
+            "center": {
+                "x": -1.678335206555827,
+                "y": 17.121867561116872,
+                "z": 14.659493191495468
+            },
+            "material": {
+                "color": {
+                    "r": 226,
+                    "g": 70,
+                    "b": 70
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.6788034230869956,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.7293132470115753,
+            "center": {
+                "x": -32.28321075605552,
+                "y": 10.619353317457382,
+                "z": 3.673347905393279
+            },
+            "material": {
+                "color": {
+                    "r": 18,
+                    "g": 85,
+                    "b": 246
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.6486442933577233,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.595188977284801,
+            "center": {
+                "x": 12.579115100553182,
+                "y": 15.833511890737862,
+                "z": 11.629321337093744
+            },
+            "material": {
+                "color": {
+                    "r": 184,
+                    "g": 245,
+                    "b": 99
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.683491512380543,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.81537568337639,
+            "center": {
+                "x": -23.410015549133202,
+                "y": 12.121260214269705,
+                "z": 0.5434850268888818
+            },
+            "material": {
+                "color": {
+                    "r": 217,
+                    "g": 17,
+                    "b": 192
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8087914186233993,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.6182509536841874,
+            "center": {
+                "x": -29.11759439088284,
+                "y": 20.83286294036785,
+                "z": -1.9109302581954308
+            },
+            "material": {
+                "color": {
+                    "r": 38,
+                    "g": 194,
+                    "b": 168
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.6855061892889004,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.0167438702808025,
+            "center": {
+                "x": -10.758026875743338,
+                "y": 11.30612851195893,
+                "z": 19.58729429875173
+            },
+            "material": {
+                "color": {
+                    "r": 230,
+                    "g": 169,
+                    "b": 97
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8082314171506305,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.081880190152725,
+            "center": {
+                "x": -28.988210051528053,
+                "y": 23.045773798428776,
+                "z": 10.249925659975641
+            },
+            "material": {
+                "color": {
+                    "r": 150,
+                    "g": 119,
+                    "b": 246
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7260968554132694,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.3808859510286842,
+            "center": {
+                "x": 32.150843366767596,
+                "y": 23.774399431095226,
+                "z": -0.8492261878832599
+            },
+            "material": {
+                "color": {
+                    "r": 96,
+                    "g": 211,
+                    "b": 90
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8938432642641397,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.147171715487083,
+            "center": {
+                "x": -24.085412937355173,
+                "y": 9.188435966422167,
+                "z": 13.400654551600102
+            },
+            "material": {
+                "color": {
+                    "r": 226,
+                    "g": 61,
+                    "b": 116
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8759802325138744,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.734127883428652,
+            "center": {
+                "x": 12.991076264142608,
+                "y": 3.1811262947951104,
+                "z": 0.793994592152047
+            },
+            "material": {
+                "color": {
+                    "r": 16,
+                    "g": 154,
+                    "b": 236
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7252967419427085,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.4290914203849938,
+            "center": {
+                "x": -6.565765961326854,
+                "y": 11.633324879165182,
+                "z": 12.687187352392996
+            },
+            "material": {
+                "color": {
+                    "r": 232,
+                    "g": 247,
+                    "b": 63
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8367698442913407,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.870712994580565,
+            "center": {
+                "x": -7.617628189058273,
+                "y": 2.7013707811887753,
+                "z": 16.337167965729442
+            },
+            "material": {
+                "color": {
+                    "r": 172,
+                    "g": 53,
+                    "b": 205
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7105410321907627,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.3268157011234658,
+            "center": {
+                "x": 31.436048790530563,
+                "y": 17.262708999335512,
+                "z": 5.977665352452238
+            },
+            "material": {
+                "color": {
+                    "r": 40,
+                    "g": 221,
+                    "b": 130
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.6051336043077864,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.694726719309088,
+            "center": {
+                "x": -18.336915205469822,
+                "y": 11.82659024745315,
+                "z": 6.8708913752686005
+            },
+            "material": {
+                "color": {
+                    "r": 247,
+                    "g": 88,
+                    "b": 48
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8393193841828348,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.8603026895945933,
+            "center": {
+                "x": -1.566679418097796,
+                "y": 24.051206325571354,
+                "z": 9.468686153870419
+            },
+            "material": {
+                "color": {
+                    "r": 25,
+                    "g": 44,
+                    "b": 248
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7604801443222963,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.1703090525403186,
+            "center": {
+                "x": -21.94084184861177,
+                "y": 23.257744078514737,
+                "z": 6.197397776642713
+            },
+            "material": {
+                "color": {
+                    "r": 98,
+                    "g": 207,
+                    "b": 32
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.6294881404421114,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.2414286436431672,
+            "center": {
+                "x": 16.402833107950965,
+                "y": 22.976963519744654,
+                "z": -3.813120942297971
+            },
+            "material": {
+                "color": {
+                    "r": 202,
+                    "g": 75,
+                    "b": 160
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8802070270321702,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.0077668693010953,
+            "center": {
+                "x": 17.864402121980802,
+                "y": 9.861163989673706,
+                "z": 2.7644283939785232
+            },
+            "material": {
+                "color": {
+                    "r": 45,
+                    "g": 213,
+                    "b": 219
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7866325280319177,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.8986456222229156,
+            "center": {
+                "x": -30.358485874990542,
+                "y": 16.23877317957092,
+                "z": 23.54682193775967
+            },
+            "material": {
+                "color": {
+                    "r": 219,
+                    "g": 190,
+                    "b": 106
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.810185682801429,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.474513368695837,
+            "center": {
+                "x": 21.908982488833878,
+                "y": 16.706454446289463,
+                "z": 2.426398291862748
+            },
+            "material": {
+                "color": {
+                    "r": 127,
+                    "g": 69,
+                    "b": 197
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.7220646933222389,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "plane",
+            "radius": 500.0,
+            "center": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "normal": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0
+            },
+            "material": {
+                "color": {
+                    "r": 115,
+                    "g": 108,
+                    "b": 102
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.9,
+                "angle of spread": 12.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 2.0,
+            "center": {
+                "x": -9.0,
+                "y": 2.0,
+                "z": 17.0
+            },
+            "material": {
+                "color": {
+                    "r": 235,
+                    "g": 60,
+                    "b": 50
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.6,
+            "center": {
+                "x": -3.0,
+                "y": 6.0,
+                "z": 20.0
+            },
+            "material": {
+                "color": {
+                    "r": 250,
+                    "g": 190,
+                    "b": 40
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.8,
+            "center": {
+                "x": 5.0,
+                "y": 3.0,
+                "z": 18.0
+            },
+            "material": {
+                "color": {
+                    "r": 60,
+                    "g": 200,
+                    "b": 120
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.5,
+            "center": {
+                "x": 1.0,
+                "y": 14.0,
+                "z": 22.0
+            },
+            "material": {
+                "color": {
+                    "r": 230,
+                    "g": 70,
+                    "b": 190
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.7,
+            "center": {
+                "x": 10.0,
+                "y": 10.0,
+                "z": 20.0
+            },
+            "material": {
+                "color": {
+                    "r": 60,
+                    "g": 120,
+                    "b": 250
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.4,
+            "center": {
+                "x": -7.0,
+                "y": 12.0,
+                "z": 19.0
+            },
+            "material": {
+                "color": {
+                    "r": 70,
+                    "g": 210,
+                    "b": 220
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.5,
+            "center": {
+                "x": -14.0,
+                "y": 5.0,
+                "z": 22.0
+            },
+            "material": {
+                "color": {
+                    "r": 160,
+                    "g": 90,
+                    "b": 240
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 1.6,
+            "center": {
+                "x": 13.0,
+                "y": 2.0,
+                "z": 14.0
+            },
+            "material": {
+                "color": {
+                    "r": 250,
+                    "g": 130,
+                    "b": 50
+                },
+                "emmitance": 0.0,
+                "probability diffuse": 0.8,
+                "angle of spread": 3.0
+            }
+        },
+        {
+            "type": "sphere",
+            "radius": 3.0,
+            "center": {
+                "x": 26.0,
+                "y": 36.0,
+                "z": 30.0
+            },
+            "material": {
+                "color": {
+                    "r": 255,
+                    "g": 244,
+                    "b": 225
+                },
+                "emmitance": 230.0,
+                "probability diffuse": 1.0,
+                "angle of spread": 10.0,
+                "absorbing": true
+            }
+        }
+    ],
+    "caustic photons": 60000000,
+    "caustic radius": 0.07
+}
